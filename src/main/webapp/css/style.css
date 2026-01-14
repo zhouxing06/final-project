@@ -1,0 +1,448 @@
+/* =========================================
+   1. Global Settings & Design Tokens
+   ========================================= */
+:root {
+    /* Core Primary Colors - Defined as variables for management */
+    --primary-color: #667eea;
+    --primary-dark: #5a6fd6;
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    
+    /* Auxiliary Colors - Softer Red, Green, Blue */
+    --success-color: #10b981; /* Emerald Green */
+    --danger-color: #ef4444;  /* Soft Red */
+    --warning-color: #f59e0b; /* Amber */
+    --info-color: #3b82f6;    /* Sky Blue */
+    
+    /* Neutral Colors - For text and backgrounds */
+    --text-main: #1f2937;     /* Dark Gray Main Title */
+    --text-secondary: #6b7280;/* Light Gray Secondary Text */
+    --bg-light: #f3f4f6;      /* Page Light Gray Background */
+    --white: #ffffff;
+    
+    /* Shadow System - Multi-layer shadows */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-glow: 0 0 15px rgba(102, 126, 234, 0.3); /* Primary Color Glow */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    /* Font Stack Upgrade: Use native system fonts, clear on Mac/Win */
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-main);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* =========================================
+   2. Login/Register Page (Glassmorphism Effect)
+   ========================================= */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    /* Background keeps gradient but adds texture feel */
+    background: var(--primary-gradient);
+}
+
+.login-box {
+    background: rgba(255, 255, 255, 0.95); /* Slightly transparent */
+    backdrop-filter: blur(10px);           /* Blur effect */
+    padding: 50px 40px;
+    border-radius: 16px;                   /* Larger border radius */
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2); /* Deeper shadow */
+    width: 100%;
+    max-width: 420px;
+    transition: transform 0.3s ease;
+}
+
+/* Simple entrance animation */
+.login-box:hover {
+    transform: translateY(-5px);
+}
+
+.login-box h2 {
+    text-align: center;
+    color: var(--text-main);
+    margin-bottom: 35px;
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e5e7eb; /* Light gray border */
+    border-radius: 8px;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    background: #f9fafb;
+}
+
+/* Glow effect on input focus */
+.form-group input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-md);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px); /* Floating feeling on hover */
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.link {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.link:hover {
+    color: var(--primary-dark);
+}
+
+.message {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--danger-color);
+    background: #fef2f2;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #fee2e2;
+}
+
+/* =========================================
+   3. Dashboard Layout
+   ========================================= */
+.container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-light);
+}
+
+/* Top Navigation Bar */
+.header {
+    background: var(--white);
+    padding: 0 40px;
+    height: 70px; /* Fixed height for neatness */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    z-index: 100; /* High z-index to stay on top */
+    border-bottom: 1px solid #e5e7eb;
+    /* Fixed positioning */
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+}
+
+.header h1 {
+    color: var(--primary-color);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Optional: Add Emoji or Icon before title */
+.header h1::before {
+    content: "📚"; 
+    font-size: 24px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.user-info span {
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+.btn-logout {
+    padding: 8px 18px;
+    background: #fff;
+    color: var(--danger-color);
+    text-decoration: none;
+    border: 1px solid var(--danger-color);
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.btn-logout:hover {
+    background: var(--danger-color);
+    color: white;
+}
+
+/* Main Content Area */
+/* Updated Layout Logic for Fixed Sidebar */
+.main-container {
+    display: flex;
+    margin-top: 70px; /* Offset for fixed header */
+    min-height: calc(100vh - 70px);
+}
+
+/* Sidebar */
+.sidebar {
+    width: 240px;
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+    padding: 0;
+    box-shadow: none;
+    /* Fixed positioning for Sidebar */
+    position: fixed;
+    top: 70px;
+    bottom: 0;
+    left: 0;
+    overflow-y: auto;
+    z-index: 90;
+}
+
+.menu {
+    list-style: none;
+    padding: 20px 10px;
+}
+
+.menu li {
+    margin-bottom: 8px;
+}
+
+.menu li a {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+/* Menu hover effect: Color change + capsule background */
+.menu li a:hover {
+    background: #eff6ff; /* Very light blue */
+    color: var(--primary-color);
+    transform: translateX(5px); /* Move right slightly */
+}
+
+/* Content Area Card */
+.content {
+    flex: 1;
+    margin-left: 240px; /* Leave space for sidebar */
+    padding: 30px;
+    background-color: var(--bg-light);
+}
+
+/* White Card Container */
+.card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid rgba(0,0,0,0.02);
+    min-height: 600px;
+}
+
+/* =========================================
+   4. Table Styles (Card Table Style)
+   ========================================= */
+.search-box {
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+}
+
+.search-box input {
+    padding: 12px 20px;
+    width: 320px;
+    border: 1px solid #e5e7eb;
+    border-radius: 50px; /* Rounded input */
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    width: 350px; /* Expand slightly on focus */
+}
+
+.search-box button {
+    padding: 12px 25px;
+    margin-left: 15px;
+    border-radius: 50px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s;
+}
+
+.search-box button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+table {
+    width: 100%;
+    border-collapse: separate; /* Key: Separate borders for rounded corners */
+    border-spacing: 0;
+    margin-top: 10px;
+}
+
+table th, table td {
+    padding: 16px 20px;
+    text-align: left;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+/* Header Styling */
+table th {
+    background: #f9fafb; /* Very light gray */
+    color: var(--text-secondary);
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: sticky;
+    top: 0;
+}
+
+/* Table Row Interaction */
+table tr {
+    transition: background 0.2s;
+}
+
+table tr:hover {
+    background-color: #f8fafc; /* Hover light blue */
+}
+
+/* Rounded corners for first and last columns */
+table th:first-child { border-top-left-radius: 10px; }
+table th:last-child { border-top-right-radius: 10px; }
+table tr:last-child td:first-child { border-bottom-left-radius: 10px; }
+table tr:last-child td:last-child { border-bottom-right-radius: 10px; }
+table tr:last-child td { border-bottom: none; }
+
+/* =========================================
+   5. Button Components
+   ========================================= */
+.btn {
+    padding: 8px 16px;
+    margin: 0 4px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.btn-success {
+    background: #ecfdf5; /* Light green background */
+    color: var(--success-color); /* Dark green text */
+    border: 1px solid #d1fae5;
+}
+.btn-success:hover { background: var(--success-color); color: white; }
+
+.btn-danger {
+    background: #fef2f2; /* Light red background */
+    color: var(--danger-color);
+    border: 1px solid #fee2e2;
+}
+.btn-danger:hover { background: var(--danger-color); color: white; }
+
+.btn-info {
+    background: #eff6ff; /* Light blue background */
+    color: var(--info-color);
+    border: 1px solid #dbeafe;
+}
+.btn-info:hover { background: var(--info-color); color: white; }
+
+/* Status Badges */
+.badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.badge-blue { background: #eff6ff; color: var(--info-color); }
+.badge-green { background: #ecfdf5; color: var(--success-color); }
+.badge-red { background: #fef2f2; color: var(--danger-color); }
+
+.form-control {
+    width: calc(100% - 140px);
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+}

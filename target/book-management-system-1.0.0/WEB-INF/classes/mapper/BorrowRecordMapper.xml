@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="jmu.cy.bms.mapper.BorrowRecordMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BorrowRecordResultMap" type="jmu.cy.bms.vo.BorrowRecord">
+        <id property="recordId" column="record_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="bookId" column="book_id"/>
+        <result property="borrowDate" column="borrow_date"/>
+        <result property="returnDate" column="return_date"/>
+        <result property="actualReturnDate" column="actual_return_date"/>
+        <result property="status" column="status"/>
+        <association property="user" javaType="jmu.cy.bms.vo.User">
+            <id property="userId" column="user_id"/>
+            <result property="username" column="username"/>
+            <result property="email" column="email"/>
+            <result property="phone" column="phone"/>
+        </association>
+        <association property="book" javaType="jmu.cy.bms.vo.Book">
+            <id property="bookId" column="book_id"/>
+            <result property="bookName" column="book_name"/>
+            <result property="author" column="author"/>
+            <result property="publisher" column="publisher"/>
+            <result property="isbn" column="isbn"/>
+        </association>
+    </resultMap>
+
+    <!-- 插入借阅记录 -->
+    <insert id="insert" parameterType="jmu.cy.bms.vo.BorrowRecord" useGeneratedKeys="true" keyProperty="recordId">
+        INSERT INTO tb_borrow_record (user_id, book_id, borrow_date, return_date, status)
+        VALUES (#{userId}, #{bookId}, #{borrowDate}, #{returnDate}, #{status})
+    </insert>
+
+    <!-- 更新借阅记录 -->
+    <update id="update" parameterType="jmu.cy.bms.vo.BorrowRecord">
+        UPDATE tb_borrow_record
+        SET actual_return_date = #{actualReturnDate}, status = #{status}
+        WHERE record_id = #{recordId}
+    </update>
+
+    <!-- 根据ID查询 -->
+    <select id="findById" resultMap="BorrowRecordResultMap">
+        SELECT br.*, u.username, u.email, u.phone, 
+               b.book_name, b.author, b.publisher, b.isbn
+        FROM tb_borrow_record br
+        LEFT JOIN tb_user u ON br.user_id = u.user_id
+        LEFT JOIN tb_book b ON br.book_id = b.book_id
+        WHERE br.record_id = #{recordId}
+    </select>
+
+    <!-- 查询所有借阅记录 -->
+    <select id="findAll" resultMap="BorrowRecordResultMap">
+        SELECT br.*, u.username, u.email, u.phone, 
+               b.book_name, b.author, b.publisher, b.isbn
+        FROM tb_borrow_record br
+        LEFT JOIN tb_user u ON br.user_id = u.user_id
+        LEFT JOIN tb_book b ON br.book_id = b.book_id
+        ORDER BY br.borrow_date DESC
+    </select>
+
+    <!-- 根据用户ID查询 -->
+    <select id="findByUserId" resultMap="BorrowRecordResultMap">
+        SELECT br.*, u.username, u.email, u.phone, 
+               b.book_name, b.author, b.publisher, b.isbn
+        FROM tb_borrow_record br
+        LEFT JOIN tb_user u ON br.user_id = u.user_id
+        LEFT JOIN tb_book b ON br.book_id = b.book_id
+        WHERE br.user_id = #{userId}
+        ORDER BY br.borrow_date DESC
+    </select>
+
+    <!-- 根据图书ID查询 -->
+    <select id="findByBookId" resultMap="BorrowRecordResultMap">
+        SELECT br.*, u.username, u.email, u.phone, 
+               b.book_name, b.author, b.publisher, b.isbn
+        FROM tb_borrow_record br
+        LEFT JOIN tb_user u ON br.user_id = u.user_id
+        LEFT JOIN tb_book b ON br.book_id = b.book_id
+        WHERE br.book_id = #{bookId}
+        ORDER BY br.borrow_date DESC
+    </select>
+
+    <!-- 查询逾期记录 -->
+    <select id="findOverdueRecords" resultMap="BorrowRecordResultMap">
+        SELECT br.*, u.username, u.email, u.phone, 
+               b.book_name, b.author, b.publisher, b.isbn
+        FROM tb_borrow_record br
+        LEFT JOIN tb_user u ON br.user_id = u.user_id
+        LEFT JOIN tb_book b ON br.book_id = b.book_id
+        WHERE br.status = 0 AND br.return_date &lt; NOW()
+        ORDER BY br.return_date ASC
+    </select>
+
+    <!-- 根据用户ID删除借阅记录（新增） -->
+    <delete id="deleteByUserId">
+        DELETE FROM tb_borrow_record
+        WHERE user_id = #{userId}
+    </delete>
+
+</mapper>

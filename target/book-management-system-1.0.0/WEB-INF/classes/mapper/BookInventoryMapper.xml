@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="jmu.cy.bms.mapper.BookInventoryMapper">
+
+    <!-- ResultMap定义 -->
+    <resultMap id="BookInventoryResultMap" type="jmu.cy.bms.vo.BookInventory">
+        <id property="inventoryId" column="inventory_id"/>
+        <result property="bookId" column="book_id"/>
+        <result property="quantity" column="quantity"/>
+        <result property="supplier" column="supplier"/>
+        <result property="purchasePrice" column="purchase_price"/>
+        <result property="totalPrice" column="total_price"/>
+        <result property="inventoryDate" column="inventory_date"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        
+        <!-- 关联图书信息 -->
+        <association property="book" javaType="jmu.cy.bms.vo.Book">
+            <id property="bookId" column="book_id"/>
+            <result property="bookName" column="book_name"/>
+            <result property="author" column="author"/>
+            <result property="publisher" column="publisher"/>
+            <result property="isbn" column="isbn"/>
+        </association>
+        
+        <!-- 关联操作员信息 -->
+        <association property="operator" javaType="jmu.cy.bms.vo.User">
+            <id property="userId" column="operator_id"/>
+            <result property="username" column="operator_name"/>
+        </association>
+    </resultMap>
+
+    <!-- 插入入库记录 -->
+    <insert id="insert" parameterType="jmu.cy.bms.vo.BookInventory" useGeneratedKeys="true" keyProperty="inventoryId">
+        INSERT INTO tb_book_inventory 
+        (book_id, quantity, supplier, purchase_price, total_price, inventory_date, operator_id, remark)
+        VALUES 
+        (#{bookId}, #{quantity}, #{supplier}, #{purchasePrice}, #{totalPrice}, #{inventoryDate}, #{operatorId}, #{remark})
+    </insert>
+
+    <!-- 查询所有入库记录 -->
+    <select id="findAll" resultMap="BookInventoryResultMap">
+        SELECT 
+            i.inventory_id, i.book_id, i.quantity, i.supplier, i.purchase_price, i.total_price,
+            i.inventory_date, i.operator_id, i.remark, i.create_time,
+            b.book_name, b.author, b.publisher, b.isbn,
+            u.username as operator_name
+        FROM tb_book_inventory i
+        LEFT JOIN tb_book b ON i.book_id = b.book_id
+        LEFT JOIN tb_user u ON i.operator_id = u.user_id
+        ORDER BY i.inventory_date DESC
+    </select>
+
+    <!-- 根据图书ID查询入库记录 -->
+    <select id="findByBookId" parameterType="int" resultMap="BookInventoryResultMap">
+        SELECT 
+            i.inventory_id, i.book_id, i.quantity, i.supplier, i.purchase_price, i.total_price,
+            i.inventory_date, i.operator_id, i.remark, i.create_time,
+            b.book_name, b.author, b.publisher, b.isbn,
+            u.username as operator_name
+        FROM tb_book_inventory i
+        LEFT JOIN tb_book b ON i.book_id = b.book_id
+        LEFT JOIN tb_user u ON i.operator_id = u.user_id
+        WHERE i.book_id = #{bookId}
+        ORDER BY i.inventory_date DESC
+    </select>
+
+    <!-- 根据入库记录ID查询 -->
+    <select id="findById" parameterType="int" resultMap="BookInventoryResultMap">
+        SELECT 
+            i.inventory_id, i.book_id, i.quantity, i.supplier, i.purchase_price, i.total_price,
+            i.inventory_date, i.operator_id, i.remark, i.create_time,
+            b.book_name, b.author, b.publisher, b.isbn,
+            u.username as operator_name
+        FROM tb_book_inventory i
+        LEFT JOIN tb_book b ON i.book_id = b.book_id
+        LEFT JOIN tb_user u ON i.operator_id = u.user_id
+        WHERE i.inventory_id = #{inventoryId}
+    </select>
+
+    <!-- 根据操作员ID查询 -->
+    <select id="findByOperatorId" parameterType="int" resultMap="BookInventoryResultMap">
+        SELECT 
+            i.inventory_id, i.book_id, i.quantity, i.supplier, i.purchase_price, i.total_price,
+            i.inventory_date, i.operator_id, i.remark, i.create_time,
+            b.book_name, b.author, b.publisher, b.isbn,
+            u.username as operator_name
+        FROM tb_book_inventory i
+        LEFT JOIN tb_book b ON i.book_id = b.book_id
+        LEFT JOIN tb_user u ON i.operator_id = u.user_id
+        WHERE i.operator_id = #{operatorId}
+        ORDER BY i.inventory_date DESC
+    </select>
+
+</mapper>

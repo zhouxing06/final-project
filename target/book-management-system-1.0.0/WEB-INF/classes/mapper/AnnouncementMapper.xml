@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="jmu.cy.bms.mapper.AnnouncementMapper">
+
+    <!-- ResultMap定义 -->
+    <resultMap id="AnnouncementResultMap" type="jmu.cy.bms.vo.Announcement">
+        <id property="announcementId" column="announcement_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="publisherId" column="publisher_id"/>
+        <result property="publishDate" column="publish_date"/>
+        <result property="isTop" column="is_top"/>
+        <result property="status" column="status"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        
+        <!-- 关联发布者信息 -->
+        <association property="publisher" javaType="jmu.cy.bms.vo.User">
+            <id property="userId" column="publisher_id"/>
+            <result property="username" column="publisher_name"/>
+        </association>
+    </resultMap>
+
+    <!-- 插入公告 -->
+    <insert id="insert" parameterType="jmu.cy.bms.vo.Announcement" useGeneratedKeys="true" keyProperty="announcementId">
+        INSERT INTO tb_announcement 
+        (title, content, publisher_id, publish_date, is_top, status)
+        VALUES 
+        (#{title}, #{content}, #{publisherId}, #{publishDate}, #{isTop}, #{status})
+    </insert>
+
+    <!-- 更新公告 -->
+    <update id="update" parameterType="jmu.cy.bms.vo.Announcement">
+        UPDATE tb_announcement
+        SET title = #{title},
+            content = #{content},
+            is_top = #{isTop},
+            status = #{status}
+        WHERE announcement_id = #{announcementId}
+    </update>
+
+    <!-- 删除公告 -->
+    <delete id="deleteById" parameterType="int">
+        DELETE FROM tb_announcement
+        WHERE announcement_id = #{announcementId}
+    </delete>
+
+    <!-- 根据公告ID查询 -->
+    <select id="findById" parameterType="int" resultMap="AnnouncementResultMap">
+        SELECT 
+            a.announcement_id, a.title, a.content, a.publisher_id, a.publish_date,
+            a.is_top, a.status, a.view_count, a.create_time, a.update_time,
+            u.username as publisher_name
+        FROM tb_announcement a
+        LEFT JOIN tb_user u ON a.publisher_id = u.user_id
+        WHERE a.announcement_id = #{announcementId}
+    </select>
+
+    <!-- 查询已发布的公告（用户查看） -->
+    <select id="findPublished" resultMap="AnnouncementResultMap">
+        SELECT 
+            a.announcement_id, a.title, a.content, a.publisher_id, a.publish_date,
+            a.is_top, a.status, a.view_count, a.create_time, a.update_time,
+            u.username as publisher_name
+        FROM tb_announcement a
+        LEFT JOIN tb_user u ON a.publisher_id = u.user_id
+        WHERE a.status = 1
+        ORDER BY a.is_top DESC, a.publish_date DESC
+    </select>
+
+    <!-- 查询所有公告（管理员） -->
+    <select id="findAll" resultMap="AnnouncementResultMap">
+        SELECT 
+            a.announcement_id, a.title, a.content, a.publisher_id, a.publish_date,
+            a.is_top, a.status, a.view_count, a.create_time, a.update_time,
+            u.username as publisher_name
+        FROM tb_announcement a
+        LEFT JOIN tb_user u ON a.publisher_id = u.user_id
+        ORDER BY a.is_top DESC, a.publish_date DESC
+    </select>
+
+    <!-- 增加查看次数 -->
+    <update id="incrementViewCount" parameterType="int">
+        UPDATE tb_announcement
+        SET view_count = view_count + 1
+        WHERE announcement_id = #{announcementId}
+    </update>
+
+    <!-- 更新置顶状态 -->
+    <update id="updateTopStatus">
+        UPDATE tb_announcement
+        SET is_top = #{isTop}
+        WHERE announcement_id = #{announcementId}
+    </update>
+
+</mapper>

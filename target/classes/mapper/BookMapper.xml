@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="jmu.cy.bms.mapper.BookMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BookResultMap" type="jmu.cy.bms.vo.Book">
+        <id property="bookId" column="book_id"/>
+        <result property="bookName" column="book_name"/>
+        <result property="author" column="author"/>
+        <result property="publisher" column="publisher"/>
+        <result property="isbn" column="isbn"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="price" column="price"/>
+        <result property="stock" column="stock"/>
+        <result property="description" column="description"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <association property="category" javaType="jmu.cy.bms.vo.Category">
+            <id property="categoryId" column="category_id"/>
+            <result property="categoryName" column="category_name"/>
+            <result property="description" column="category_description"/>
+        </association>
+    </resultMap>
+
+    <!-- 插入图书 -->
+    <insert id="insert" parameterType="jmu.cy.bms.vo.Book" useGeneratedKeys="true" keyProperty="bookId">
+        INSERT INTO tb_book (book_name, author, publisher, isbn, category_id, price, stock, description, create_time, update_time)
+        VALUES (#{bookName}, #{author}, #{publisher}, #{isbn}, #{categoryId}, #{price}, #{stock}, #{description}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新图书 -->
+    <update id="update" parameterType="jmu.cy.bms.vo.Book">
+        UPDATE tb_book
+        SET book_name = #{bookName}, author = #{author}, publisher = #{publisher}, 
+            isbn = #{isbn}, category_id = #{categoryId}, price = #{price}, 
+            stock = #{stock}, description = #{description}, update_time = NOW()
+        WHERE book_id = #{bookId}
+    </update>
+
+    <!-- 删除图书 -->
+    <delete id="deleteById">
+        DELETE FROM tb_book WHERE book_id = #{bookId}
+    </delete>
+
+    <!-- 根据ID查询 -->
+    <select id="findById" resultMap="BookResultMap">
+        SELECT b.*, c.category_name, c.description as category_description
+        FROM tb_book b
+        LEFT JOIN tb_category c ON b.category_id = c.category_id
+        WHERE b.book_id = #{bookId}
+    </select>
+
+    <!-- 查询所有图书 -->
+    <select id="findAll" resultMap="BookResultMap">
+        SELECT b.*, c.category_name, c.description as category_description
+        FROM tb_book b
+        LEFT JOIN tb_category c ON b.category_id = c.category_id
+        ORDER BY b.create_time DESC
+    </select>
+
+    <!-- 根据书名模糊查询 -->
+    <select id="findByName" resultMap="BookResultMap">
+        SELECT b.*, c.category_name, c.description as category_description
+        FROM tb_book b
+        LEFT JOIN tb_category c ON b.category_id = c.category_id
+        WHERE b.book_name LIKE CONCAT('%', #{bookName}, '%')
+        ORDER BY b.create_time DESC
+    </select>
+
+    <!-- 搜索图书（支持书名、作者、出版社） -->
+    <select id="searchBooks" resultMap="BookResultMap">
+        SELECT b.*, c.category_name, c.description as category_description
+        FROM tb_book b
+        LEFT JOIN tb_category c ON b.category_id = c.category_id
+        WHERE b.book_name LIKE CONCAT('%', #{keyword}, '%')
+           OR b.author LIKE CONCAT('%', #{keyword}, '%')
+           OR b.publisher LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY b.create_time DESC
+    </select>
+
+    <!-- 根据分类ID查询 -->
+    <select id="findByCategoryId" resultMap="BookResultMap">
+        SELECT b.*, c.category_name, c.description as category_description
+        FROM tb_book b
+        LEFT JOIN tb_category c ON b.category_id = c.category_id
+        WHERE b.category_id = #{categoryId}
+        ORDER BY b.create_time DESC
+    </select>
+
+    <!-- 更新库存 -->
+    <update id="updateStock">
+        UPDATE tb_book
+        SET stock = stock + #{quantity}
+        WHERE book_id = #{bookId}
+    </update>
+
+</mapper>

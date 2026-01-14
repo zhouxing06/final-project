@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="jmu.cy.bms.mapper.BookReviewMapper">
+
+    <!-- ResultMap定义 -->
+    <resultMap id="BookReviewResultMap" type="jmu.cy.bms.vo.BookReview">
+        <id property="reviewId" column="review_id"/>
+        <result property="bookId" column="book_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="rating" column="rating"/>
+        <result property="reviewContent" column="review_content"/>
+        <result property="reviewDate" column="review_date"/>
+        <result property="isVisible" column="is_visible"/>
+        <result property="createTime" column="create_time"/>
+        
+        <!-- 关联图书信息 -->
+        <association property="book" javaType="jmu.cy.bms.vo.Book">
+            <id property="bookId" column="book_id"/>
+            <result property="bookName" column="book_name"/>
+            <result property="author" column="author"/>
+            <result property="publisher" column="publisher"/>
+        </association>
+        
+        <!-- 关联用户信息 -->
+        <association property="user" javaType="jmu.cy.bms.vo.User">
+            <id property="userId" column="user_id"/>
+            <result property="username" column="username"/>
+        </association>
+    </resultMap>
+
+    <!-- 插入评论 -->
+    <insert id="insert" parameterType="jmu.cy.bms.vo.BookReview" useGeneratedKeys="true" keyProperty="reviewId">
+        INSERT INTO tb_book_review 
+        (book_id, user_id, rating, review_content, review_date, is_visible)
+        VALUES 
+        (#{bookId}, #{userId}, #{rating}, #{reviewContent}, #{reviewDate}, #{isVisible})
+    </insert>
+
+    <!-- 更新评论可见性 -->
+    <update id="updateVisibility">
+        UPDATE tb_book_review
+        SET is_visible = #{isVisible}
+        WHERE review_id = #{reviewId}
+    </update>
+
+    <!-- 删除评论 -->
+    <delete id="deleteById" parameterType="int">
+        DELETE FROM tb_book_review
+        WHERE review_id = #{reviewId}
+    </delete>
+
+    <!-- 根据图书ID查询可见的评论 -->
+    <select id="findByBookId" parameterType="int" resultMap="BookReviewResultMap">
+        SELECT 
+            rv.review_id, rv.book_id, rv.user_id, rv.rating, rv.review_content,
+            rv.review_date, rv.is_visible, rv.create_time,
+            b.book_name, b.author, b.publisher,
+            u.username
+        FROM tb_book_review rv
+        LEFT JOIN tb_book b ON rv.book_id = b.book_id
+        LEFT JOIN tb_user u ON rv.user_id = u.user_id
+        WHERE rv.book_id = #{bookId} AND rv.is_visible = 1
+        ORDER BY rv.review_date DESC
+    </select>
+
+    <!-- 查询所有评论（管理员） -->
+    <select id="findAll" resultMap="BookReviewResultMap">
+        SELECT 
+            rv.review_id, rv.book_id, rv.user_id, rv.rating, rv.review_content,
+            rv.review_date, rv.is_visible, rv.create_time,
+            b.book_name, b.author, b.publisher,
+            u.username
+        FROM tb_book_review rv
+        LEFT JOIN tb_book b ON rv.book_id = b.book_id
+        LEFT JOIN tb_user u ON rv.user_id = u.user_id
+        ORDER BY rv.review_date DESC
+    </select>
+
+    <!-- 根据评论ID查询 -->
+    <select id="findById" parameterType="int" resultMap="BookReviewResultMap">
+        SELECT 
+            rv.review_id, rv.book_id, rv.user_id, rv.rating, rv.review_content,
+            rv.review_date, rv.is_visible, rv.create_time,
+            b.book_name, b.author, b.publisher,
+            u.username
+        FROM tb_book_review rv
+        LEFT JOIN tb_book b ON rv.book_id = b.book_id
+        LEFT JOIN tb_user u ON rv.user_id = u.user_id
+        WHERE rv.review_id = #{reviewId}
+    </select>
+
+    <!-- 检查用户是否已评论 -->
+    <select id="findByUserIdAndBookId" resultMap="BookReviewResultMap">
+        SELECT 
+            rv.review_id, rv.book_id, rv.user_id, rv.rating, rv.review_content,
+            rv.review_date, rv.is_visible, rv.create_time,
+            b.book_name, b.author, b.publisher,
+            u.username
+        FROM tb_book_review rv
+        LEFT JOIN tb_book b ON rv.book_id = b.book_id
+        LEFT JOIN tb_user u ON rv.user_id = u.user_id
+        WHERE rv.user_id = #{userId} AND rv.book_id = #{bookId}
+    </select>
+
+    <!-- 计算图书平均评分 -->
+    <select id="getAverageRating" parameterType="int" resultType="double">
+        SELECT AVG(rating) 
+        FROM tb_book_review
+        WHERE book_id = #{bookId} AND is_visible = 1
+    </select>
+
+</mapper>
